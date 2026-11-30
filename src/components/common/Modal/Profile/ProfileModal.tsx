@@ -10,8 +10,8 @@ import {
 import { SidebarItem } from "./components/SidebarItem";
 import { PersonalInfo } from "@components/common/Modal/Profile/components/TabContent/Personalnfo";
 import { PasswordTab } from "./components/TabContent/Password"; // Import tab mới
-import { userApi } from "@apis/user/userApi"; // Update path
-import { type UserProfile } from "../../../../types/auth";
+import { userApi } from "@apis/iam/user/userApi"; // Update path
+import { type UserProfile } from "@appTypes/auth";
 
 type Props = {
   open: boolean;

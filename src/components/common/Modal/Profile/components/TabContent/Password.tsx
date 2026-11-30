@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import { Button, TextField, Alert, Box, CircularProgress } from "@mui/material";
-import { userApi } from "@apis/user/userApi";
-import type { ChangePasswordRequest } from "../../../../../../types/auth";
+import { userApi } from "@apis/iam/user/userApi";
+import type { ChangePasswordRequest } from "@appTypes/auth";
 
 export const PasswordTab = () => {
   const [formData, setFormData] = useState<ChangePasswordRequest>({
-    oldPassword: "",
+    currentPassword: "",
     newPassword: "",
-    confirmNewPassword: "",
+    confirmPassword: "",
   });
 
   const [loading, setLoading] = useState(false);
@@ -49,9 +49,9 @@ export const PasswordTab = () => {
       
       // Reset form
       setFormData({
-        oldPassword: "",
+        currentPassword: "",
         newPassword: "",
-        confirmNewPassword: "",
+        confirmPassword : "",
       });
 
     } catch (err: any) {
@@ -85,11 +85,11 @@ export const PasswordTab = () => {
 
         <TextField
           label="Current Password"
-          name="oldPassword"
+          name="currentPassword"
           type="password"
           fullWidth
           variant="outlined"
-          value={formData.oldPassword}
+          value={formData.currentPassword}
           onChange={handleChange}
           sx={inputSx}
         />
@@ -107,11 +107,11 @@ export const PasswordTab = () => {
 
         <TextField
           label="Confirm New Password"
-          name="confirmNewPassword"
+          name="confirmPassword"
           type="password"
           fullWidth
           variant="outlined"
-          value={formData.confirmNewPassword}
+          value={formData.confirmPassword}
           onChange={handleChange}
           sx={inputSx}
         />

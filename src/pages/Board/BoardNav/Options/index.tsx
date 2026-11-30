@@ -1,4 +1,5 @@
 import Box from "@mui/material/Box";
+import Divider from "@mui/material/Divider";
 
 import NewTaskButton from "./NewTaskButton";
 import SearchBoardOption from "./Search";
@@ -14,23 +15,23 @@ const BoardOptions = () => {
   return (
     <Box
       sx={{
-        height: '64px',
-        py: '16px'
+        height: '48px',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '2px',
+        py: '8px',
       }}
-      className="flex items-center mt-1">
+    >
 
       <NewTaskButton />
 
+      <Divider orientation="vertical" flexItem sx={{ mx: '8px', borderColor: 'rgba(255,255,255,0.1)', height: '20px', alignSelf: 'center' }} />
+
       <SearchBoardOption />
-
       <PersonBoardOption />
-
       <BoardFilter />
-
       <SortBoardOption />
-
       <HideBoardOption />
-
       <GroupBy />
     </Box>
   )
@@ -38,3 +39,4 @@ const BoardOptions = () => {
 }
 
 export default BoardOptions;
+

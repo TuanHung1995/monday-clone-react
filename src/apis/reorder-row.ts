@@ -1,4 +1,4 @@
-import type { ItemWithValues } from "@apis/work/boardTypes";
+import type { ItemWithValues } from "@appTypes/boardTypes";
 
 export function reorderRows(items: ItemWithValues[], oldIndex: number, newIndex: number) {
   const newItems = [...items];

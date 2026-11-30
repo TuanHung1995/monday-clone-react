@@ -1,5 +1,5 @@
-import axiosClient from '../auth/axiosClient';
-import type { UserProfile, ChangePasswordRequest } from '../../types/auth';
+import axiosClient from '../../configs/axiosClient';
+import type { UserProfile, ChangePasswordRequest } from '@appTypes/auth';
 
 export const userApi = {
   getMe: (): Promise<UserProfile> => {

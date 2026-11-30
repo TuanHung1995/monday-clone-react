@@ -26,5 +26,5 @@ export interface AuthState {
 export interface ChangePasswordRequest {
   currentPassword: string;
   newPassword: string;
-  confirmNewPassword: string;
+  confirmPassword: string;
 }

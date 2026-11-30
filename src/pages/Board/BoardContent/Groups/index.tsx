@@ -10,10 +10,10 @@ import {
   DragOverlay,
 } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy, arrayMove } from "@dnd-kit/sortable";
-import type { TaskGroupWithItems, ColumnResponse, ItemWithValues } from "@apis/work/boardTypes";
+import type { TaskGroupWithItems, ColumnResponse, ItemWithValues } from "@appTypes/boardTypes";
 import { reorderGroup, reorderColumn, reorderItem } from "@apis/work/boardApi";
 import { TaskTable } from "./TaskTable/TaskTable";
-import { BOARD_BG_COLOR_DARK } from "@utils/constants";
+import AddIcon from "@mui/icons-material/Add";
 
 type ActiveItem =
   | { type: "GROUP"; group: TaskGroupWithItems }
@@ -43,7 +43,6 @@ export default function BoardContent({ groups, columns, setGroups, setColumns }:
 
     if (activeData.type === "TASK") {
       const sourceGroupId = activeData.groupId;
-      // If over a task, get its group. If over a group header, the target is that group.
       const targetGroupId = overData.type === "TASK" ? overData.groupId : (overData.type === "GROUP" ? over.id : null);
       
       if (!targetGroupId || sourceGroupId === targetGroupId) return;
@@ -60,7 +59,6 @@ export default function BoardContent({ groups, columns, setGroups, setColumns }:
 
         if (activeIdx === -1) return prevGroups;
 
-        // Move the task between groups during the drag (onDragOver)
         const nextGroups = prevGroups.map((g) => ({ ...g, items: [...g.items] }));
         const nextSourceGroup = nextGroups.find((g) => g.id === sourceGroupId)!;
         const nextTargetGroup = nextGroups.find((g) => g.id === targetGroupId)!;
@@ -68,11 +66,9 @@ export default function BoardContent({ groups, columns, setGroups, setColumns }:
         const [moved] = nextSourceGroup.items.splice(activeIdx, 1);
         moved.groupId = targetGroupId;
 
-        // Insert at overIdx, or at the end if we hovered the group header
         const insertIdx = overIdx >= 0 ? overIdx : nextTargetGroup.items.length;
         nextTargetGroup.items.splice(insertIdx, 0, moved);
 
-        // Crucial: Update active item data so subsequent drag events know its new home
         active.data.current.groupId = targetGroupId;
 
         return nextGroups;
@@ -82,10 +78,7 @@ export default function BoardContent({ groups, columns, setGroups, setColumns }:
 
   const onDragStart = (ev: DragStartEvent) => {
     const data = ev.active.data?.current;
-    if (!data) {
-      setActiveItem(null);
-      return;
-    }
+    if (!data) { setActiveItem(null); return; }
     if (data.type === "GROUP") setActiveItem({ type: "GROUP", group: data.group });
     else if (data.type === "COLUMN") setActiveItem({ type: "COLUMN", column: data.column });
     else if (data.type === "TASK") setActiveItem({ type: "TASK", task: data.task, groupId: data.groupId });
@@ -95,72 +88,47 @@ export default function BoardContent({ groups, columns, setGroups, setColumns }:
   const onDragEnd = (ev: DragEndEvent) => {
     const active = ev.active;
     const over = ev.over;
-    if (!active || !over) {
-      setActiveItem(null);
-      return;
-    }
+    if (!active || !over) { setActiveItem(null); return; }
 
     const activeData = active.data?.current;
     const overData = over.data?.current;
 
-    // defensive checks
-    if (!activeData || !overData) {
-      setActiveItem(null);
-      return;
-    }
+    if (!activeData || !overData) { setActiveItem(null); return; }
 
-    // GROUP reorder
     if (activeData.type === "GROUP" && overData.type === "GROUP") {
       const fromIndex = groups.findIndex((g) => g.id === active.id);
       const toIndex = groups.findIndex((g) => g.id === over.id);
       if (fromIndex >= 0 && toIndex >= 0 && fromIndex !== toIndex) {
         const newGroups = arrayMove(groups, fromIndex, toIndex);
-        
         const prevId = toIndex > 0 ? newGroups[toIndex - 1].id : null;
         const nextId = toIndex < newGroups.length - 1 ? newGroups[toIndex + 1].id : null;
-
-        reorderGroup({
-          targetId: active.id.toString(),
-          previousId: prevId,
-          nextId: nextId
-        }).catch(err => console.error("Failed to reorder group", err));
-
+        reorderGroup({ targetId: active.id.toString(), previousId: prevId, nextId: nextId })
+          .catch(err => console.error("Failed to reorder group", err));
         setGroups(newGroups.map((g, idx) => ({ ...g, position: idx })));
       }
     }
 
-    // COLUMN reorder (global columns)
     if (activeData.type === "COLUMN" && overData.type === "COLUMN") {
       const fromIndex = columns.findIndex((c) => c.id === active.id);
       const toIndex = columns.findIndex((c) => c.id === over.id);
       if (fromIndex >= 0 && toIndex >= 0 && fromIndex !== toIndex) {
         const newCols = arrayMove(columns, fromIndex, toIndex);
-        
         const prevId = toIndex > 0 ? newCols[toIndex - 1].id : null;
         const nextId = toIndex < newCols.length - 1 ? newCols[toIndex + 1].id : null;
-
-        reorderColumn({
-          targetId: Number(active.id),
-          previousId: prevId ? Number(prevId) : null,
-          nextId: nextId ? Number(nextId) : null
-        }).catch(err => console.error("Failed to reorder column", err));
-
+        reorderColumn({ targetId: Number(active.id), previousId: prevId ? Number(prevId) : null, nextId: nextId ? Number(nextId) : null })
+          .catch(err => console.error("Failed to reorder column", err));
         setColumns(newCols);
       }
     }
 
-    // TASK reorder (within the same group - onDragOver handles the cross-group moves!)
     if (activeData.type === "TASK" && (overData.type === "TASK" || overData.type === "GROUP")) {
-      const targetGroupId = activeData.groupId; // after onDragOver, it's definitely in its target group
-      
+      const targetGroupId = activeData.groupId;
       const nextGroups = groups.map((g) => ({ ...g, items: [...g.items] }));
       const group = nextGroups.find((g) => g.id === targetGroupId);
       
       if (group) {
         const activeIdx = group.items.findIndex((t) => t.id === active.id);
-        const overIdx = overData.type === "TASK" 
-          ? group.items.findIndex((t) => t.id === over.id) 
-          : activeIdx;
+        const overIdx = overData.type === "TASK" ? group.items.findIndex((t) => t.id === over.id) : activeIdx;
 
         if (activeIdx !== -1 && overIdx !== -1 && activeIdx !== overIdx) {
           const [moved] = group.items.splice(activeIdx, 1);
@@ -171,12 +139,8 @@ export default function BoardContent({ groups, columns, setGroups, setColumns }:
         const prevId = finalIdx > 0 ? group.items[finalIdx - 1].id : null;
         const nextId = finalIdx < group.items.length - 1 ? group.items[finalIdx + 1].id : null;
 
-        reorderItem({
-          targetId: active.id.toString(),
-          previousId: prevId,
-          nextId: nextId,
-          targetGroupId: targetGroupId
-        }).catch(err => console.error("Failed to reorder item", err));
+        reorderItem({ targetId: active.id.toString(), previousId: prevId, nextId: nextId, targetGroupId })
+          .catch(err => console.error("Failed to reorder item", err));
 
         setGroups(nextGroups);
       }
@@ -188,44 +152,58 @@ export default function BoardContent({ groups, columns, setGroups, setColumns }:
   const orderedGroups = [...groups].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
 
   return (
-    <Box sx={{ p: 2, bgcolor: BOARD_BG_COLOR_DARK }}>
+    <Box sx={{ p: '24px 32px', bgcolor: '#181b34', minHeight: 'calc(100vh - 160px)' }}>
       <DndContext sensors={sensors} onDragStart={onDragStart} onDragOver={onDragOver} onDragEnd={onDragEnd}>
-      <SortableContext items={orderedGroups.map((g) => g.id)} strategy={verticalListSortingStrategy}>
-        <Box 
+        <SortableContext items={orderedGroups.map((g) => g.id)} strategy={verticalListSortingStrategy}>
+          <Box sx={{ width: "fit-content", minWidth: '100%' }}>
+            {orderedGroups.map((g) => (
+              <TaskTable key={g.id} group={g} columns={columns} />
+            ))}
+          </Box>
+        </SortableContext>
+
+        {/* Add Group button */}
+        <Box
           sx={{
-            width: "fit-content",
-            mb: 4,
-            p: 2,
-            pb: 0
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            mt: '12px',
+            px: '16px',
+            py: '8px',
+            width: 'fit-content',
+            borderRadius: '6px',
+            cursor: 'pointer',
+            fontSize: '13px',
+            fontWeight: 500,
+            color: '#6b7099',
+            transition: 'background-color 0.12s, color 0.12s',
+            '&:hover': { backgroundColor: 'rgba(255,255,255,0.06)', color: '#c6cad8' },
           }}
         >
-          {orderedGroups.map((g) => (
-            <TaskTable key={g.id} group={g} columns={columns} />
-          ))}
+          <AddIcon sx={{ fontSize: 16 }} />
+          Add group
         </Box>
-      </SortableContext>
 
-      <DragOverlay>
-        {activeItem?.type === "GROUP" && (
-          <div style={{ padding: 12, background: "#e6f0ff", borderRadius: 6, boxShadow: "0 6px 18px rgba(0,0,0,0.12)" }}>
-            {activeItem.group.title}
-          </div>
-        )}
-
-        {activeItem?.type === "COLUMN" && (
-          <div style={{ padding: 8, background: "#f5f5f5", borderRadius: 6, boxShadow: "0 6px 18px rgba(0,0,0,0.12)" }}>
-            {activeItem.column.title}
-          </div>
-        )}
-
-        {activeItem?.type === "TASK" && (
-          <div style={{ padding: 8, background: "#fff", borderRadius: 6, boxShadow: "0 8px 24px rgba(0,0,0,0.14)" }}>
-            {activeItem.task.name}
-          </div>
-        )}
-      </DragOverlay>
-    </DndContext>
+        <DragOverlay>
+          {activeItem?.type === "GROUP" && (
+            <div style={{ padding: '10px 16px', background: '#242748', borderRadius: 6, boxShadow: '0 8px 24px rgba(0,0,0,0.3)', fontSize: 14, color: '#d0d4f0', fontWeight: 600, border: '1px solid #333660' }}>
+              {activeItem.group.title}
+            </div>
+          )}
+          {activeItem?.type === "COLUMN" && (
+            <div style={{ padding: '8px 14px', background: '#242748', borderRadius: 6, boxShadow: '0 6px 18px rgba(0,0,0,0.25)', fontSize: 12, color: '#8b91bc', fontWeight: 500, border: '1px solid #333660' }}>
+              {activeItem.column.title}
+            </div>
+          )}
+          {activeItem?.type === "TASK" && (
+            <div style={{ padding: '8px 14px', background: '#252847', borderRadius: 6, boxShadow: '0 8px 24px rgba(0,0,0,0.3)', fontSize: 13, color: '#d0d4f0', border: '1px solid #333660' }}>
+              {activeItem.task.name}
+            </div>
+          )}
+        </DragOverlay>
+      </DndContext>
     </Box>
-    
   );
 }
+

@@ -15,7 +15,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@apis': path.resolve(__dirname, 'src/apis'),
-      'assets': path.resolve(__dirname, 'src/assets'),
+      '@assets': path.resolve(__dirname, 'src/assets'),
       '@components': path.resolve(__dirname, 'src/components'),
       '@config': path.resolve(__dirname, 'src/config'),
       '@hooks': path.resolve(__dirname, 'src/hooks'),
@@ -27,7 +27,7 @@ export default defineConfig({
       '@store': path.resolve(__dirname, 'src/store'),
       '@utils': path.resolve(__dirname, 'src/utils'),
       '@constants': path.resolve(__dirname, 'src/utils/constants'),
-      '@types': path.resolve(__dirname, 'src/types'),
+      '@appTypes': path.resolve(__dirname, 'src/types'),
     },
   },
   server: {

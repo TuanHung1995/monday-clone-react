@@ -2,7 +2,7 @@
 import React from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import type { ColumnResponse } from "@apis/work/boardTypes";
+import type { ColumnResponse } from "@appTypes/boardTypes";
 import Box from "@mui/material/Box";
 import TextField from "@mui/material/TextField";
 import {

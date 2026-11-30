@@ -1,5 +1,5 @@
-import axiosClient from './axiosClient';
-import type { LoginRequest } from '../../types/auth';
+import axiosClient from '../../configs/axiosClient';
+import type { LoginRequest } from '@appTypes/auth';
 
 export const authApi = {
   login: (data: LoginRequest) => {

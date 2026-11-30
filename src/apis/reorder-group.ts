@@ -1,4 +1,4 @@
-import type { TaskGroupWithItems } from "@apis/work/boardTypes";
+import type { TaskGroupWithItems } from "@appTypes/boardTypes";
 
 export function reorderGroups(groups: TaskGroupWithItems[], oldIndex: number, newIndex: number) {
   const newGroups = [...groups];

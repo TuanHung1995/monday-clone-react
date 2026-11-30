@@ -23,6 +23,7 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
+    "ignoreDeprecations": "6.0",
 
     /* Path aliases */
     "baseUrl": "src",
@@ -40,7 +41,7 @@
       "@store/*": ["store/*"],
       "@utils/*": ["utils/*"],
       "@constants/*": ["utils/constants/*"],
-      "@types/*": ["types/*"]
+      "@appTypes/*": ["types/*"]
     }
   },
   "include": ["src"]

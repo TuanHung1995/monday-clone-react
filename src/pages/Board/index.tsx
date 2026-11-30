@@ -1,35 +1,43 @@
 import Box from "@mui/material/Box";
+import CircularProgress from "@mui/material/CircularProgress";
 import NavbarHome from "@pages/Board/BoardNav";
 import TaskGroups from "@pages/Board/BoardContent/Groups";
 
-
 import { useParams } from "react-router-dom";
 import { useBoardDetails } from "@hooks/useBoardDetails";
-import CircularProgress from "@mui/material/CircularProgress";
 
 const BoardPage = () => {
-  // TODO: Update route to include /:boardId and use useParams, or get from context
-  const { boardId } = useParams<{ boardId: string }>(); 
-  // For testing while route is just '/board', you might need to hardcode a real board ID here:
-  // const testBoardId = "your-real-uuid-here";
-  
-  const { groups, columns, setGroups, setColumns, loading, error } = useBoardDetails(boardId /* || testBoardId */);
+  const { boardId } = useParams<{ boardId: string }>();
+  const { name, groups, columns, setGroups, setColumns, loading, error } = useBoardDetails(boardId);
 
   return (
-    <Box>
-      <NavbarHome />
+    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', bgcolor: '#181b34' }}>
+      <NavbarHome boardName={name || "Project Alpha"} />
       {loading ? (
-        <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
-          <CircularProgress />
+        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1, p: 6 }}>
+          <CircularProgress sx={{ color: '#0073ea' }} size={36} thickness={3} />
         </Box>
       ) : error ? (
-        <Box sx={{ p: 4, color: 'red' }}>Error loading board: {error.message}</Box>
+        <Box
+          sx={{
+            p: 4,
+            mx: 4,
+            mt: 4,
+            borderRadius: '8px',
+            backgroundColor: 'rgba(226, 68, 92, 0.1)',
+            border: '1px solid rgba(226, 68, 92, 0.3)',
+            color: '#e2445c',
+            fontSize: 14,
+          }}
+        >
+          Could not load board — {error.message}
+        </Box>
       ) : (
-        <TaskGroups 
-          groups={groups} 
-          columns={columns} 
-          setGroups={setGroups} 
-          setColumns={setColumns} 
+        <TaskGroups
+          groups={groups}
+          columns={columns}
+          setGroups={setGroups}
+          setColumns={setColumns}
         />
       )}
     </Box>
@@ -37,3 +45,4 @@ const BoardPage = () => {
 }
 
 export default BoardPage;
+
