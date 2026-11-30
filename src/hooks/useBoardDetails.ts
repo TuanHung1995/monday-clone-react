@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { getBoardDetails } from '@apis/work/boardApi';
-import type { TaskGroupWithItems, ColumnResponse, ItemWithValues } from '@apis/work/boardTypes';
-import { useBoardWebSocket } from './useBoardWebSocket';
+import type { BoardResponse, TaskGroupWithItems, ColumnResponse, ItemWithValues } from '@appTypes/boardTypes';
+import { useBoardWebSocket } from '@hooks/useBoardWebSocket';
 
 export const useBoardDetails = (boardId: string | undefined) => {
+  const [name, setName] = useState<BoardResponse['name'] | null>(null);
   const [groups, setGroups] = useState<TaskGroupWithItems[]>([]);
   const [columns, setColumns] = useState<ColumnResponse[]>([]);
   const [loading, setLoading] = useState(true);
@@ -29,7 +30,8 @@ export const useBoardDetails = (boardId: string | undefined) => {
         setLoading(true);
       }
       try {
-        const { groups: apiGroups, items: apiItems, columns: apiColumns, colValues } = await getBoardDetails(boardId);
+        const { board: board, groups: apiGroups, items: apiItems, columns: apiColumns, colValues } = await getBoardDetails(boardId);
+        setName(board.name);
 
         // Sort backend columns
         const sortedColumns = [...apiColumns].sort((a, b) => a.position - b.position);
@@ -71,5 +73,5 @@ export const useBoardDetails = (boardId: string | undefined) => {
     fetchBoard();
   }, [boardId, refreshTrigger]);
 
-  return { groups, columns, setGroups, setColumns, loading, error };
+  return { name, groups, columns, setGroups, setColumns, loading, error };
 };

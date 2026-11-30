@@ -3,7 +3,7 @@ import { Mail, Phone, Smartphone, MapPin, Gift, CalendarDays } from "lucide-reac
 import { InfoRow } from "../InfoRow";
 import { DetailCard } from "../DetailCard";
 import { ProfileHeader } from "../ProfileHeader";
-import { type UserProfile } from "../../../../../../types/auth";
+import { type UserProfile } from "@appTypes/auth";
 
 interface Props {
     profile?: UserProfile;

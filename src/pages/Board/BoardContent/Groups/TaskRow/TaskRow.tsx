@@ -1,12 +1,14 @@
 // src/pages/Board/BoardContent/Groups/TaskRow/TaskRow.tsx
-import React from 'react';
+import React, { useState, useRef } from 'react';
 import Checkbox from '@mui/material/Checkbox';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import InsertDriveFileOutlinedIcon from '@mui/icons-material/InsertDriveFileOutlined';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import type { ItemWithValues, ColumnResponse } from "@apis/work/boardTypes";
+import type { ItemWithValues, ColumnResponse } from "@appTypes/boardTypes";
 import { StatusCell } from './StatusCell';
+import { DateCell } from './DateCell';
 
 interface TaskRowProps {
   task: ItemWithValues;
@@ -15,112 +17,217 @@ interface TaskRowProps {
   columns: ColumnResponse[];
 }
 
+const BORDER_COLOR = '#333660';
+const ROW_BG = '#1e2140';
+const ROW_HOVER_BG = '#252847';
+
 export const TaskRow: React.FC<TaskRowProps> = ({ task, groupId, groupColor, columns }) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: task.id,
     data: { type: "TASK", task, groupId },
   });
 
+  const [editingName, setEditingName] = useState(false);
+  const [draftName, setDraftName] = useState(task.name);
+  const nameInputRef = useRef<HTMLInputElement>(null);
+
+  const startEditName = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setEditingName(true);
+    setDraftName(task.name);
+    setTimeout(() => nameInputRef.current?.select(), 0);
+  };
+
+  const commitName = () => {
+    setEditingName(false);
+    const trimmed = draftName.trim();
+    if (!trimmed) setDraftName(task.name);
+    // In a real app: dispatch rename task action with trimmed value
+  };
+
+  const handleNameKey = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') { e.preventDefault(); commitName(); }
+    if (e.key === 'Escape') { setEditingName(false); setDraftName(task.name); }
+  };
+
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
-    opacity: isDragging ? 0.4 : 1,
+    opacity: isDragging ? 0.35 : 1,
   };
 
-
   return (
-    <div 
+    <div
       ref={setNodeRef}
-      style={style}
-      className="flex items-stretch min-h-[36px] bg-[#2f324e] hover:bg-[#133774] border-b border-[#4b4e69] transition-colors group relative"
+      style={{ ...style, backgroundColor: ROW_BG, borderBottom: `1px solid ${BORDER_COLOR}` }}
+      className="flex items-stretch min-h-[36px] transition-colors group relative"
+      onMouseEnter={e => { if (!isDragging) (e.currentTarget as HTMLElement).style.backgroundColor = ROW_HOVER_BG; }}
+      onMouseLeave={e => { (e.currentTarget as HTMLElement).style.backgroundColor = ROW_BG; }}
     >
       {/* Drag handle */}
-      <div 
-        {...attributes} 
-        {...listeners} 
-        className="flex-[0_0_8px] flex items-center justify-center opacity-0 group-hover:opacity-100 cursor-grab active:cursor-grabbing text-gray-400"
+      <div
+        {...attributes}
+        {...listeners}
+        className="flex-[0_0_12px] flex items-center justify-center opacity-0 group-hover:opacity-100 cursor-grab active:cursor-grabbing"
+        style={{ color: '#6b7099' }}
       >
-        <DragIndicatorIcon sx={{ fontSize: 14 }} />
+        <DragIndicatorIcon sx={{ fontSize: 13 }} />
       </div>
 
-      <div className="flex-[0_0_6px]" style={{ backgroundColor: groupColor }} />
+      {/* Group color stripe */}
+      <div className="flex-[0_0_4px]" style={{ backgroundColor: groupColor }} />
 
-      <div className="flex-[0_0_40px] border-r border-[#4b4e69] flex items-center justify-center">
-        <Checkbox size="small" sx={{ padding: '4px', '& .MuiSvgIcon-root': { fontSize: 18, color: '#4b4e69' }, '&.Mui-checked .MuiSvgIcon-root': { color: '#0073ea' } }} />
+      {/* Checkbox */}
+      <div
+        className="flex-[0_0_36px] flex items-center justify-center flex-shrink-0"
+        style={{ borderRight: `1px solid ${BORDER_COLOR}` }}
+      >
+        <Checkbox
+          size="small"
+          sx={{
+            padding: '3px',
+            '& .MuiSvgIcon-root': { fontSize: 16, color: '#4a4f7a' },
+            '&.Mui-checked .MuiSvgIcon-root': { color: '#0073ea' },
+          }}
+        />
       </div>
 
-      <div className="flex-[1_1_250px] min-w-[250px] border-r border-[#4b4e69] flex items-center px-4 sticky left-[54px] z-10 bg-inherit cursor-pointer text-[13px] font-normal text-white">
-        <span className="truncate max-w-full hover:underline">{task.name}</span>
+      {/* Task name — click to edit inline */}
+      <div
+        className="flex-[1_1_240px] min-w-[240px] flex items-center px-3 sticky left-[47px] z-10 text-[13px] font-normal gap-2 group/name"
+        style={{
+          borderRight: `1px solid ${BORDER_COLOR}`,
+          backgroundColor: 'inherit',
+          color: '#d0d4f0',
+        }}
+      >
+        {editingName ? (
+          <input
+            ref={nameInputRef}
+            value={draftName}
+            onChange={e => setDraftName(e.target.value)}
+            onBlur={commitName}
+            onKeyDown={handleNameKey}
+            autoFocus
+            className="flex-1 text-[13px] outline-none rounded px-1 py-0.5"
+            style={{
+              background: 'rgba(0,0,0,0.3)',
+              border: '1px solid #0073ea',
+              color: '#d0d4f0',
+              minWidth: 0,
+            }}
+          />
+        ) : (
+          <>
+            <span
+              onClick={startEditName}
+              className="truncate max-w-full cursor-text hover:text-white transition-colors"
+            >
+              {draftName}
+            </span>
+            <span
+              className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 cursor-pointer"
+              style={{ color: '#6b7099' }}
+            >
+              <OpenInNewIcon sx={{ fontSize: 13 }} />
+            </span>
+          </>
+        )}
       </div>
 
-      {/* Dynamic Trailing Columns */}
+      {/* Dynamic columns */}
       {columns.map((col) => {
         const type = col.type;
         const colValueObj = task.columnValues[col.id.toString()];
         const cellValue = colValueObj?.textValue || colValueObj?.value || "";
-        // Match the same widths used in GroupHeader
-        const widthClass = 
-          type === "STATUS" || type === "PRIORITY" ? "flex-[0_0_140px]" :
-          type === "OWNER" || type === "DATE" ? "flex-[0_0_120px]" :
-          type === "FILES" ? "flex-[0_0_80px]" : "flex-[0_0_140px]";
+
+        const widthClass =
+          type === "STATUS" || type === "PRIORITY" ? "flex-[0_0_130px]" :
+          type === "OWNER" || type === "DATE" ? "flex-[0_0_110px]" :
+          type === "FILES" ? "flex-[0_0_80px]" : "flex-[0_0_130px]";
 
         if (type === "OWNER") {
           return (
-            <div key={col.id} className={`${widthClass} border-r border-[#4b4e69] flex items-center justify-center`}>
-              <div className="w-7 h-7 rounded-full bg-[#00a254] flex items-center justify-center text-white text-[11px] font-medium tracking-wide">
+            <div
+              key={col.id}
+              className={`${widthClass} flex items-center justify-center`}
+              style={{ borderRight: `1px solid ${BORDER_COLOR}` }}
+            >
+              <div
+                className="w-6 h-6 rounded-full flex items-center justify-center text-white text-[10px] font-semibold"
+                style={{ backgroundColor: '#00a254' }}
+              >
                 {(cellValue || "JD").substring(0, 2).toUpperCase()}
               </div>
             </div>
           );
         }
-        
+
         if (type === "STATUS") {
           return (
-            <StatusCell 
-              key={col.id} 
-              initialValue={cellValue} 
-              type="status" 
-              widthClass={widthClass} 
-              onChange={(newVal) => {
-                // In a real app, dispatch an action here. 
-                // We're just logging it for now since we rely on external data source.
-                console.log(`Update Task ${task.id} Status to ${newVal}`);
-              }} 
+            <StatusCell
+              key={col.id}
+              initialValue={cellValue}
+              type="status"
+              widthClass={widthClass}
+              onChange={(newVal) => console.log(`Update Task ${task.id} Status to ${newVal}`)}
             />
           );
         }
 
         if (type === "PRIORITY") {
           return (
-            <StatusCell 
-              key={col.id} 
-              initialValue={cellValue} 
-              type="priority" 
-              widthClass={widthClass} 
-              onChange={(newVal) => {
-                console.log(`Update Task ${task.id} Priority to ${newVal}`);
-              }} 
+            <StatusCell
+              key={col.id}
+              initialValue={cellValue}
+              type="priority"
+              widthClass={widthClass}
+              onChange={(newVal) => console.log(`Update Task ${task.id} Priority to ${newVal}`)}
+            />
+          );
+        }
+
+        if (type === "DATE") {
+          return (
+            <DateCell
+              key={col.id}
+              value={cellValue}
+              widthClass={widthClass}
+              onChange={(newDate) => console.log(`Update Task ${task.id} Date to ${newDate}`)}
             />
           );
         }
 
         if (type === "FILES") {
           return (
-            <div key={col.id} className={`${widthClass} border-r border-[#4b4e69] flex items-center justify-center gap-1 cursor-pointer hover:bg-[#133774]`}>
-              <InsertDriveFileOutlinedIcon sx={{ fontSize: 16 }} className="text-gray-300" />
+            <div
+              key={col.id}
+              className={`${widthClass} flex items-center justify-center gap-1 cursor-pointer transition-colors`}
+              style={{ borderRight: `1px solid ${BORDER_COLOR}`, color: '#6b7099' }}
+              onMouseEnter={e => (e.currentTarget.style.backgroundColor = ROW_HOVER_BG)}
+              onMouseLeave={e => (e.currentTarget.style.backgroundColor = '')}
+            >
+              <InsertDriveFileOutlinedIcon sx={{ fontSize: 15 }} />
             </div>
           );
         }
 
-        // Generic fallback for any other custom column like "Date" or newly added ones
         return (
-          <div key={col.id} className={`${widthClass} border-r border-[#4b4e69] flex items-center justify-center text-[13px] text-white`}>
+          <div
+            key={col.id}
+            className={`${widthClass} flex items-center justify-center text-[13px]`}
+            style={{ borderRight: `1px solid ${BORDER_COLOR}`, color: '#8b91bc' }}
+          >
             {cellValue}
           </div>
         );
       })}
 
-      <div className="flex-[0_0_40px] bg-[#30324e] border-l border-[#4b4e69]" />
+      {/* Footer spacer */}
+      <div
+        className="flex-[0_0_36px] flex-shrink-0"
+        style={{ backgroundColor: '#242748', borderLeft: `1px solid ${BORDER_COLOR}` }}
+      />
     </div>
   );
 };

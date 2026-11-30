@@ -1,7 +1,7 @@
 import { create } from 'zustand';
-import { authApi } from '../apis/auth/authApi';
-import { userApi } from '../apis/user/userApi';
-import { type AuthState } from '../types/auth';
+import { authApi } from '../apis/iam/auth/authApi';
+import { userApi } from '../apis/iam/user/userApi';
+import { type AuthState } from '@appTypes/auth';
 
 export const useAuthStore = create<AuthState>((set) => ({
   isAuthenticated: false,

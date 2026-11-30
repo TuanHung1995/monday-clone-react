@@ -1,7 +1,7 @@
 import React from "react";
 import { Avatar, Typography, Divider } from "@mui/material";
 import { CalendarDays } from "lucide-react";
-import { type UserProfile } from "../../../../../types/auth";
+import { type UserProfile } from "@appTypes/auth";
 
 interface Props {
     profile?: UserProfile;

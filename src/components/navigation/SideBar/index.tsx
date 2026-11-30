@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Box } from "@mui/material";
 import { Link } from "react-router-dom";
 import { getMyBoards } from "@apis/work/boardApi";
-import type { BoardResponse } from "@apis/work/boardTypes";
+import type { BoardResponse } from "@appTypes/boardTypes";
 
 import SidebarHeader from "./Header";
 import SidebarSection from "./Sections";

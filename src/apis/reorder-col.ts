@@ -1,4 +1,4 @@
-// import type { Column, Task } from "@types/board";
+// import type { Column, Task } from "@appTypes/board";
 
 // export function reorderColumns(
 //   columns: Column[],

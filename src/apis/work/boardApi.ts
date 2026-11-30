@@ -1,5 +1,5 @@
-import axiosClient from '@apis/auth/axiosClient';
-import type { BoardResponse, TaskGroupResponse, ItemResponse, ColumnResponse, ColumnValueResponse } from './boardTypes';
+import axiosClient from '@apis/configs/axiosClient';
+import type { BoardResponse, TaskGroupResponse, ItemResponse, ColumnResponse, ColumnValueResponse } from '@appTypes/boardTypes';
 
 export const getBoardDetails = async (boardId: string) => {
   const [board, groups, items, columns, colValues] = await Promise.all([

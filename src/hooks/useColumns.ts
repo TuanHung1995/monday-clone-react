@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { getColumns, createColumn, updateColumnOrder } from "@/api/boardApi";
-import { Column } from "@/types";
+import { getColumns, createColumn, updateColumnOrder } from "@apis/work/boardApi";
+import { Column } from "@appTypes/boardTypes";
 
 export const useColumns = (boardId: string) => {
   const [columns, setColumns] = useState<Column[]>([]);
