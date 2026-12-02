@@ -12,7 +12,11 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import { SortableContext, horizontalListSortingStrategy } from "@dnd-kit/sortable";
 import type { ColumnResponse } from "@appTypes/boardTypes";
 
+import { updateTaskGroupName } from '@apis/work/taskGroup/taskGroup';
+import { updateColumnName } from '@apis/work/columns/columnApi';
+
 interface GroupHeaderProps {
+  groupId: string;
   title: string;
   colorHex: string;
   itemsCount: number;
@@ -24,6 +28,7 @@ interface GroupHeaderProps {
 }
 
 export const GroupHeader: React.FC<GroupHeaderProps> = ({
+  groupId,
   title,
   colorHex,
   itemsCount,
@@ -51,6 +56,7 @@ export const GroupHeader: React.FC<GroupHeaderProps> = ({
     const trimmed = draftTitle.trim();
     if (trimmed && trimmed !== title) onRenameGroup?.(trimmed);
     else setDraftTitle(title);
+    updateTaskGroupName(groupId, { title: trimmed, color: colorHex }); // Assuming group ID is 1 for demonstration; replace with actual ID as needed
   };
 
   const handleTitleKeyDown = (e: React.KeyboardEvent) => {
@@ -271,6 +277,7 @@ const SortableColumnHeader = ({ column }: { column: ColumnResponse }) => {
     setEditing(false);
     // In a real app: dispatch rename column action
     if (!draft.trim()) setDraft(column.title);
+    updateColumnName(column.id, draft.trim());
   };
 
   const handleKey = (e: React.KeyboardEvent) => {

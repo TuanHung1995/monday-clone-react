@@ -49,6 +49,7 @@ export const TaskTable: React.FC<TaskTableProps> = ({ group, columns, onRenameGr
       {/* Draggable handle wraps only the GroupHeader */}
       <div {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing">
         <GroupHeader
+          groupId={group.id}
           title={group.title}
           colorHex={groupColor}
           itemsCount={group.items.length}

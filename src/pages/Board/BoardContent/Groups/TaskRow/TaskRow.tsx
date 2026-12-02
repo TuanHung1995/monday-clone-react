@@ -10,6 +10,8 @@ import type { ItemWithValues, ColumnResponse } from "@appTypes/boardTypes";
 import { StatusCell } from './StatusCell';
 import { DateCell } from './DateCell';
 
+import { updateItemName } from '@apis/work/item/itemApi';
+
 interface TaskRowProps {
   task: ItemWithValues;
   groupId: string;
@@ -43,6 +45,7 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, groupId, groupColor, col
     const trimmed = draftName.trim();
     if (!trimmed) setDraftName(task.name);
     // In a real app: dispatch rename task action with trimmed value
+    updateItemName(task.id, trimmed);
   };
 
   const handleNameKey = (e: React.KeyboardEvent) => {
