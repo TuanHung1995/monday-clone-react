@@ -12,6 +12,7 @@ interface TaskTableProps {
   group: TaskGroupWithItems;
   columns: ColumnResponse[];
   onRenameGroup?: (groupId: string, newTitle: string) => void;
+  onAddTask?: (groupId: string, name: string) => Promise<void> | void;
 }
 
 // Richer set of colour-coded group colours matching Monday's palette
@@ -24,7 +25,7 @@ const groupColors = [
   'rgb(102, 204, 204)',  // Teal
 ];
 
-export const TaskTable: React.FC<TaskTableProps> = ({ group, columns, onRenameGroup }) => {
+export const TaskTable: React.FC<TaskTableProps> = ({ group, columns, onRenameGroup, onAddTask }) => {
   const [collapsed, setCollapsed] = useState(false);
 
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({
@@ -44,11 +45,12 @@ export const TaskTable: React.FC<TaskTableProps> = ({ group, columns, onRenameGr
     <Box
       ref={setNodeRef}
       style={style}
-      className="relative w-full max-w-full overflow-x-auto pb-1 shrink-0 flex flex-col"
+      className="relative w-auto max-w-fit overflow-x-auto pb-1 shrink-0 flex flex-col"
     >
       {/* Draggable handle wraps only the GroupHeader */}
       <div {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing">
         <GroupHeader
+          groupId={group.id}
           title={group.title}
           colorHex={groupColor}
           itemsCount={group.items.length}
@@ -62,7 +64,7 @@ export const TaskTable: React.FC<TaskTableProps> = ({ group, columns, onRenameGr
 
       {!collapsed && (
         <div
-          className="flex flex-col overflow-y-auto resize-y min-h-[72px] rounded-b-md"
+          className="flex flex-col overflow-y-auto resize-y min-h-[36px] rounded-b-md"
           style={{ maxHeight: '216px', backgroundColor: 'transparent' }}
         >
           <SortableContext items={group.items.map((t) => t.id)} strategy={verticalListSortingStrategy}>
@@ -79,7 +81,7 @@ export const TaskTable: React.FC<TaskTableProps> = ({ group, columns, onRenameGr
 
           <AddRow
             groupColor={groupColor}
-            onAddTask={(name) => console.log(`Add task "${name}" to group ${group.id}`)}
+            onAddTask={(name) => onAddTask?.(group.id, name)}
           />
         </div>
       )}

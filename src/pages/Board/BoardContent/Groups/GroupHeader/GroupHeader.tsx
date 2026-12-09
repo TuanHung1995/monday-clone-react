@@ -12,7 +12,11 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import { SortableContext, horizontalListSortingStrategy } from "@dnd-kit/sortable";
 import type { ColumnResponse } from "@appTypes/boardTypes";
 
+import { updateTaskGroupName } from '@apis/work/taskGroup/taskGroup';
+import { updateColumnName } from '@apis/work/columns/columnApi';
+
 interface GroupHeaderProps {
+  groupId: string;
   title: string;
   colorHex: string;
   itemsCount: number;
@@ -24,6 +28,7 @@ interface GroupHeaderProps {
 }
 
 export const GroupHeader: React.FC<GroupHeaderProps> = ({
+  groupId,
   title,
   colorHex,
   itemsCount,
@@ -51,6 +56,7 @@ export const GroupHeader: React.FC<GroupHeaderProps> = ({
     const trimmed = draftTitle.trim();
     if (trimmed && trimmed !== title) onRenameGroup?.(trimmed);
     else setDraftTitle(title);
+    updateTaskGroupName(groupId, { title: trimmed, color: colorHex }); // Assuming group ID is 1 for demonstration; replace with actual ID as needed
   };
 
   const handleTitleKeyDown = (e: React.KeyboardEvent) => {
@@ -163,7 +169,7 @@ export const GroupHeader: React.FC<GroupHeaderProps> = ({
 
           {/* Task name column */}
           <div
-            className="flex-[1_1_240px] min-w-[240px] border-r flex items-center px-3 sticky left-[47px] z-10 font-medium"
+            className="flex-[1_1_240px] min-w-[240px] max-w-[240px] border-r flex items-center px-3 sticky left-[47px] z-10 font-medium"
             style={{ borderColor: '#333660', backgroundColor: '#242748', letterSpacing: '0.01em' }}
           >
             Task
@@ -254,10 +260,10 @@ const SortableColumnHeader = ({ column }: { column: ColumnResponse }) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const getWidthClass = (name: string) => {
-    if (name === "Status" || name === "Priority") return "flex-[0_0_130px]";
-    if (name === "Owner" || name === "Date") return "flex-[0_0_110px]";
-    if (name === "Files") return "flex-[0_0_80px]";
-    return "flex-[0_0_130px]";
+    if (name === "STATUS" || name === "PRIORITY") return "flex-[0_0_130px] max-w-[130px] min-w-[130px]";
+    if (name === "PERSON" || name === "DATE") return "flex-[0_0_110px] max-w-[130px] min-w-[130px]";
+    if (name === "FILES") return "flex-[0_0_80px] max-w-[130px] min-w-[130px]";
+    return "flex-[0_0_130px] max-w-[130px] min-w-[130px]";
   };
 
   const startEdit = (e: React.MouseEvent) => {
@@ -271,6 +277,7 @@ const SortableColumnHeader = ({ column }: { column: ColumnResponse }) => {
     setEditing(false);
     // In a real app: dispatch rename column action
     if (!draft.trim()) setDraft(column.title);
+    updateColumnName(column.id, draft.trim());
   };
 
   const handleKey = (e: React.KeyboardEvent) => {

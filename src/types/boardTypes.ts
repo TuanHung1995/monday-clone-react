@@ -5,6 +5,7 @@ export interface BoardResponse {
   type: string;
   purpose: string;
   workspaceId: string;
+  teamId: string;
   createdById: string;
   createdAt: string;
   updatedAt: string;

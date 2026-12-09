@@ -12,6 +12,8 @@ import {
 import { SortableContext, verticalListSortingStrategy, arrayMove } from "@dnd-kit/sortable";
 import type { TaskGroupWithItems, ColumnResponse, ItemWithValues } from "@appTypes/boardTypes";
 import { reorderGroup, reorderColumn, reorderItem } from "@apis/work/boardApi";
+import { addItem } from "@apis/work/item/itemApi";
+import { addTaskGroup } from "@apis/work/taskGroup/taskGroup";
 import { TaskTable } from "./TaskTable/TaskTable";
 import AddIcon from "@mui/icons-material/Add";
 
@@ -22,14 +24,26 @@ type ActiveItem =
   | null;
 
 interface BoardContentProps {
+  boardId: string;
+  workspaceId: string;
+  teamId: string;
   groups: TaskGroupWithItems[];
   columns: ColumnResponse[];
   setGroups: React.Dispatch<React.SetStateAction<TaskGroupWithItems[]>>;
   setColumns: React.Dispatch<React.SetStateAction<ColumnResponse[]>>;
 }
 
-export default function BoardContent({ groups, columns, setGroups, setColumns }: BoardContentProps) {
+export default function BoardContent({
+  boardId,
+  workspaceId,
+  teamId,
+  groups,
+  columns,
+  setGroups,
+  setColumns,
+}: BoardContentProps) {
   const [activeItem, setActiveItem] = useState<ActiveItem>(null);
+  const [addingGroup, setAddingGroup] = useState(false);
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
@@ -149,6 +163,50 @@ export default function BoardContent({ groups, columns, setGroups, setColumns }:
     setActiveItem(null);
   };
 
+  const handleAddTask = async (groupId: string, name: string) => {
+    const createdItem = await addItem({
+      boardId,
+      workspaceId,
+      teamId,
+      groupId,
+      name,
+    });
+
+    setGroups((prevGroups) =>
+      prevGroups.map((g) => {
+        if (g.id !== groupId) return g;
+        if (g.items.some((item) => item.id === createdItem.id)) return g;
+        return {
+          ...g,
+          items: [...g.items, { ...createdItem, columnValues: {} }],
+        };
+      })
+    );
+  };
+
+  const handleAddGroup = async () => {
+    if (addingGroup) return;
+    try {
+      setAddingGroup(true);
+      const createdGroup = await addTaskGroup({
+        boardId,
+        workspaceId,
+        teamId,
+        title: "New Group",
+        color: null,
+      });
+
+      setGroups((prevGroups) => {
+        if (prevGroups.some((g) => g.id === createdGroup.id)) return prevGroups;
+        return [...prevGroups, { ...createdGroup, items: [] }];
+      });
+    } catch (error) {
+      console.error("Failed to add task group", error);
+    } finally {
+      setAddingGroup(false);
+    }
+  };
+
   const orderedGroups = [...groups].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
 
   return (
@@ -157,13 +215,14 @@ export default function BoardContent({ groups, columns, setGroups, setColumns }:
         <SortableContext items={orderedGroups.map((g) => g.id)} strategy={verticalListSortingStrategy}>
           <Box sx={{ width: "fit-content", minWidth: '100%' }}>
             {orderedGroups.map((g) => (
-              <TaskTable key={g.id} group={g} columns={columns} />
+              <TaskTable key={g.id} group={g} columns={columns} onAddTask={handleAddTask} />
             ))}
           </Box>
         </SortableContext>
 
         {/* Add Group button */}
         <Box
+          onClick={() => void handleAddGroup()}
           sx={{
             display: 'flex',
             alignItems: 'center',
@@ -173,7 +232,9 @@ export default function BoardContent({ groups, columns, setGroups, setColumns }:
             py: '8px',
             width: 'fit-content',
             borderRadius: '6px',
-            cursor: 'pointer',
+            cursor: addingGroup ? 'wait' : 'pointer',
+            opacity: addingGroup ? 0.6 : 1,
+            pointerEvents: addingGroup ? 'none' : 'auto',
             fontSize: '13px',
             fontWeight: 500,
             color: '#6b7099',
@@ -182,7 +243,7 @@ export default function BoardContent({ groups, columns, setGroups, setColumns }:
           }}
         >
           <AddIcon sx={{ fontSize: 16 }} />
-          Add group
+          {addingGroup ? "Adding group…" : "Add group"}
         </Box>
 
         <DragOverlay>
