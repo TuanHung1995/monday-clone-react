@@ -169,7 +169,7 @@ export const GroupHeader: React.FC<GroupHeaderProps> = ({
 
           {/* Task name column */}
           <div
-            className="flex-[1_1_240px] min-w-[240px] border-r flex items-center px-3 sticky left-[47px] z-10 font-medium"
+            className="flex-[1_1_240px] min-w-[240px] max-w-[240px] border-r flex items-center px-3 sticky left-[47px] z-10 font-medium"
             style={{ borderColor: '#333660', backgroundColor: '#242748', letterSpacing: '0.01em' }}
           >
             Task
@@ -260,10 +260,10 @@ const SortableColumnHeader = ({ column }: { column: ColumnResponse }) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const getWidthClass = (name: string) => {
-    if (name === "Status" || name === "Priority") return "flex-[0_0_130px]";
-    if (name === "Owner" || name === "Date") return "flex-[0_0_110px]";
-    if (name === "Files") return "flex-[0_0_80px]";
-    return "flex-[0_0_130px]";
+    if (name === "STATUS" || name === "PRIORITY") return "flex-[0_0_130px] max-w-[130px] min-w-[130px]";
+    if (name === "PERSON" || name === "DATE") return "flex-[0_0_110px] max-w-[130px] min-w-[130px]";
+    if (name === "FILES") return "flex-[0_0_80px] max-w-[130px] min-w-[130px]";
+    return "flex-[0_0_130px] max-w-[130px] min-w-[130px]";
   };
 
   const startEdit = (e: React.MouseEvent) => {

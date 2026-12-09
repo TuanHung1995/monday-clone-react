@@ -6,8 +6,6 @@ import TaskGroups from "@pages/Board/BoardContent/Groups";
 import { useParams } from "react-router-dom";
 import { useBoardDetails } from "@hooks/useBoardDetails";
 
-import { getBoardDetails } from "@apis/work/boardApi";
-
 const BoardPage = () => {
   const { boardId } = useParams<{ boardId: string }>();
   const { board, name, groups, columns, setGroups, setColumns, loading, error } = useBoardDetails(boardId);

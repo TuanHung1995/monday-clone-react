@@ -97,7 +97,7 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, groupId, groupColor, col
 
       {/* Task name — click to edit inline */}
       <div
-        className="flex-[1_1_240px] min-w-[240px] flex items-center px-3 sticky left-[47px] z-10 text-[13px] font-normal gap-2 group/name"
+        className="flex-[1_1_240px] min-w-[240px] max-w-[240px] flex items-center px-3 sticky left-[47px] z-10 text-[13px] font-normal gap-2 group/name"
         style={{
           borderRight: `1px solid ${BORDER_COLOR}`,
           backgroundColor: 'inherit',
@@ -146,10 +146,10 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, groupId, groupColor, col
 
         const widthClass =
           type === "STATUS" || type === "PRIORITY" ? "flex-[0_0_130px]" :
-          type === "OWNER" || type === "DATE" ? "flex-[0_0_110px]" :
+          type === "PERSON" || type === "DATE" ? "flex-[0_0_130px]" :
           type === "FILES" ? "flex-[0_0_80px]" : "flex-[0_0_130px]";
 
-        if (type === "OWNER") {
+        if (type === "PERSON") {
           return (
             <div
               key={col.id}

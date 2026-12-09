@@ -45,7 +45,7 @@ export const TaskTable: React.FC<TaskTableProps> = ({ group, columns, onRenameGr
     <Box
       ref={setNodeRef}
       style={style}
-      className="relative w-full max-w-full overflow-x-auto pb-1 shrink-0 flex flex-col"
+      className="relative w-auto max-w-fit overflow-x-auto pb-1 shrink-0 flex flex-col"
     >
       {/* Draggable handle wraps only the GroupHeader */}
       <div {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing">
@@ -64,7 +64,7 @@ export const TaskTable: React.FC<TaskTableProps> = ({ group, columns, onRenameGr
 
       {!collapsed && (
         <div
-          className="flex flex-col overflow-y-auto resize-y min-h-[72px] rounded-b-md"
+          className="flex flex-col overflow-y-auto resize-y min-h-[36px] rounded-b-md"
           style={{ maxHeight: '216px', backgroundColor: 'transparent' }}
         >
           <SortableContext items={group.items.map((t) => t.id)} strategy={verticalListSortingStrategy}>

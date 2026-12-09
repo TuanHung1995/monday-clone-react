@@ -34,3 +34,11 @@ export const reorderColumn = async (payload: { targetId: number; previousId: num
 export const reorderItem = async (payload: { targetId: string; previousId: string | null; nextId: string | null; targetGroupId: string }) => {
   return axiosClient.put('/boards/items/reorder', payload);
 };
+
+export const updateBoardName = async (boardId: string, name: string) => {
+  return axiosClient.put(`/boards/${boardId}?name=${encodeURIComponent(name)}`);
+}
+
+export const updateBoardElement = async (boardId: string, payload: { type: string; targetId: string, value?: string, color?: string }) => {
+  return axiosClient.put(`/boards/${boardId}/elements`, payload);
+}
