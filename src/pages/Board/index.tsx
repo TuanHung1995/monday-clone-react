@@ -6,9 +6,11 @@ import TaskGroups from "@pages/Board/BoardContent/Groups";
 import { useParams } from "react-router-dom";
 import { useBoardDetails } from "@hooks/useBoardDetails";
 
+import { getBoardDetails } from "@apis/work/boardApi";
+
 const BoardPage = () => {
   const { boardId } = useParams<{ boardId: string }>();
-  const { name, groups, columns, setGroups, setColumns, loading, error } = useBoardDetails(boardId);
+  const { board, name, groups, columns, setGroups, setColumns, loading, error } = useBoardDetails(boardId);
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', bgcolor: '#181b34' }}>
@@ -34,9 +36,12 @@ const BoardPage = () => {
         </Box>
       ) : (
         <TaskGroups
+          boardId={board?.id || boardId || ""}
+          workspaceId={board?.workspaceId || ""}
+          teamId={board?.teamId || ""}
           groups={groups}
           columns={columns}
-          setGroups={setGroups}
+          setGroups={setGroups} 
           setColumns={setColumns}
         />
       )}

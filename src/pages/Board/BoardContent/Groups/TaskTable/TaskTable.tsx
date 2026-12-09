@@ -12,6 +12,7 @@ interface TaskTableProps {
   group: TaskGroupWithItems;
   columns: ColumnResponse[];
   onRenameGroup?: (groupId: string, newTitle: string) => void;
+  onAddTask?: (groupId: string, name: string) => Promise<void> | void;
 }
 
 // Richer set of colour-coded group colours matching Monday's palette
@@ -24,7 +25,7 @@ const groupColors = [
   'rgb(102, 204, 204)',  // Teal
 ];
 
-export const TaskTable: React.FC<TaskTableProps> = ({ group, columns, onRenameGroup }) => {
+export const TaskTable: React.FC<TaskTableProps> = ({ group, columns, onRenameGroup, onAddTask }) => {
   const [collapsed, setCollapsed] = useState(false);
 
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({
@@ -80,7 +81,7 @@ export const TaskTable: React.FC<TaskTableProps> = ({ group, columns, onRenameGr
 
           <AddRow
             groupColor={groupColor}
-            onAddTask={(name) => console.log(`Add task "${name}" to group ${group.id}`)}
+            onAddTask={(name) => onAddTask?.(group.id, name)}
           />
         </div>
       )}

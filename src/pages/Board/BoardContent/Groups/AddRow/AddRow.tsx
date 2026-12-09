@@ -3,7 +3,7 @@ import AddIcon from '@mui/icons-material/Add';
 
 interface AddRowProps {
   groupColor: string;
-  onAddTask?: (name: string) => void;
+  onAddTask?: (name: string) => Promise<void> | void;
 }
 
 const BORDER_COLOR = '#333660';
@@ -11,24 +11,43 @@ const BORDER_COLOR = '#333660';
 export const AddRow: React.FC<AddRowProps> = ({ groupColor, onAddTask }) => {
   const [inputting, setInputting] = useState(false);
   const [draft, setDraft] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const committingRef = useRef(false);
 
   const startInput = () => {
+    if (submitting) return;
     setInputting(true);
     setTimeout(() => inputRef.current?.focus(), 0);
   };
 
-  const commit = () => {
+  const commit = async () => {
+    if (committingRef.current) return;
+    committingRef.current = true;
+
     const trimmed = draft.trim();
-    if (trimmed) {
-      onAddTask?.(trimmed);
+    if (!trimmed) {
+      setDraft('');
+      setInputting(false);
+      committingRef.current = false;
+      return;
     }
-    setDraft('');
-    setInputting(false);
+
+    try {
+      setSubmitting(true);
+      await onAddTask?.(trimmed);
+      setDraft('');
+      setInputting(false);
+    } catch (error) {
+      console.error('Failed to add task', error);
+    } finally {
+      setSubmitting(false);
+      committingRef.current = false;
+    }
   };
 
   const handleKey = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') { e.preventDefault(); commit(); }
+    if (e.key === 'Enter') { e.preventDefault(); void commit(); }
     if (e.key === 'Escape') { setDraft(''); setInputting(false); }
   };
 
@@ -61,11 +80,12 @@ export const AddRow: React.FC<AddRowProps> = ({ groupColor, onAddTask }) => {
           <input
             ref={inputRef}
             value={draft}
+            disabled={submitting}
             onChange={e => setDraft(e.target.value)}
-            onBlur={commit}
+            onBlur={() => void commit()}
             onKeyDown={handleKey}
-            placeholder="Task name…"
-            className="flex-1 text-[13px] outline-none rounded px-1 py-0.5"
+            placeholder={submitting ? "Adding…" : "Task name…"}
+            className="flex-1 text-[13px] outline-none rounded px-1 py-0.5 disabled:opacity-60"
             style={{
               background: 'transparent',
               border: 'none',

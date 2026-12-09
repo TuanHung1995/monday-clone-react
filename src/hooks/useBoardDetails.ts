@@ -4,6 +4,7 @@ import type { BoardResponse, TaskGroupWithItems, ColumnResponse, ItemWithValues 
 import { useBoardWebSocket } from '@hooks/useBoardWebSocket';
 
 export const useBoardDetails = (boardId: string | undefined) => {
+  const [board, setBoard] = useState<BoardResponse>();
   const [name, setName] = useState<BoardResponse['name'] | null>(null);
   const [groups, setGroups] = useState<TaskGroupWithItems[]>([]);
   const [columns, setColumns] = useState<ColumnResponse[]>([]);
@@ -31,6 +32,8 @@ export const useBoardDetails = (boardId: string | undefined) => {
       }
       try {
         const { board: board, groups: apiGroups, items: apiItems, columns: apiColumns, colValues } = await getBoardDetails(boardId);
+        setBoard(board);
+        console.log("Fetched board details:", { board, apiGroups, apiItems, apiColumns, colValues });
         setName(board.name);
 
         // Sort backend columns
@@ -73,5 +76,5 @@ export const useBoardDetails = (boardId: string | undefined) => {
     fetchBoard();
   }, [boardId, refreshTrigger]);
 
-  return { name, groups, columns, setGroups, setColumns, loading, error };
+  return { board, name, groups, columns, setGroups, setColumns, loading, error };
 };
